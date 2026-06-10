@@ -11,6 +11,8 @@ from trias import Client as TriasClient
 
 from lptlib.clientwrapper import ClientWrapper
 from lptlib.hafas import ClientWrapper as HafasClientWrapper
+from lptlib.hafas_mgate import Client as HafasMgateClient
+from lptlib.hafas_mgate import ClientWrapper as HafasMgateClientWrapper
 from lptlib.trias import ClientWrapper as TriasClientWrapper
 
 
@@ -40,6 +42,15 @@ def load_client(config: dict) -> ClientWrapper:
     elif type_ == "hafas":
         client = HafasClient(config.get("version", "1.23"), url, config["access_id"])
         wrapper = HafasClientWrapper
+    elif type_ == "hafas_mgate":
+        client = HafasMgateClient(
+            url,
+            config["access_id"],
+            client=config.get("client"),
+            version=config.get("version", "1.30"),
+            language=config.get("language", "deu"),
+        )
+        wrapper = HafasMgateClientWrapper
     else:
         raise ValueError(f"Invalid client type: {type_}.")
 
