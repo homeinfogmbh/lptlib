@@ -65,7 +65,7 @@ def _make_stop_event(stop_event_result: StopEventResultStructure) -> StopEvent:
     """
 
     return StopEvent(
-        str(stop_event_result.StopEvent.Service.Mode.Name.Text),
+        _get_mode_name(stop_event_result.StopEvent.Service.Mode),
         str(stop_event_result.StopEvent.Service.PublishedLineName.Text),
         str(stop_event_result.StopEvent.Service.DestinationText.Text),
         datetime.fromtimestamp(
@@ -75,6 +75,19 @@ def _make_stop_event(stop_event_result: StopEventResultStructure) -> StopEvent:
         ),
         _get_estimated_arrival(service_departure.EstimatedTime),
     )
+
+
+def _get_mode_name(mode) -> str:
+    """Return the mode's display name.
+
+    Some TRIAS providers omit the optional Mode → Name.
+    Fall back to the mandatory PtMode (e.g. "bus", "rail") then.
+    """
+
+    try:
+        return str(mode.Name.Text)
+    except AttributeError:
+        return str(mode.PtMode)
 
 
 def _get_estimated_arrival(estimated_time: Optional[datetime]) -> Optional[datetime]:
