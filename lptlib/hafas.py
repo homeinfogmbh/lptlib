@@ -71,10 +71,12 @@ class ClientWrapper(clientwrapper.ClientWrapper):
         departures: Optional[int] = None,
     ) -> Iterator[Stop]:
         """Yields stops for the given geo coordinates."""
-        for stop, stop_location in enumerate(
-            self.client.nearbystops(geo.latitude, geo.longitude).StopLocation, start=1
-        ):
-            if stops is not None and stop >= stops:
+        yielded = 0
+
+        for stop_location in self.client.nearbystops(
+            geo.latitude, geo.longitude
+        ).StopLocation:
+            if stops is not None and yielded >= stops:
                 break
 
             departure_board = self.client.departure_board(stop_location.id)
@@ -87,6 +89,7 @@ class ClientWrapper(clientwrapper.ClientWrapper):
                 stop_location,
                 list(_stop_events(departure_board.Departure, limit=departures)),
             )
+            yielded += 1
 
     def address_to_geo(self, address: Union[Address, str]) -> GeoCoordinates:
         """Converts an address into geo coordinates."""
